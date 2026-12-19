@@ -46,7 +46,7 @@ func (t Triangle) Area() float64 {
 func (t Triangle) Perimeter() float64 { return t.SideA + t.SideB + t.SideC }
 
 func Demo() {
-	all := []Shape{
+	items := []Shape{
 		Rectangle{Width: 3, Height: 4},
 		Circle{Radius: 1},
 		Square{Side: 2},
@@ -54,7 +54,7 @@ func Demo() {
 	}
 
 	fmt.Println("\n=== Shapes ===")
-	for _, s := range all {
+	for _, s := range items {
 		fmt.Printf("%s area: %.2f perimeter: %.2f\n", typeName(s), s.Area(), s.Perimeter())
 	}
 }
