@@ -10,7 +10,7 @@ import (
 func RunMenu(in *bufio.Reader) {
 	lib := NewLibrary()
 	for {
-		fmt.Println("\nLibrary")
+		fmt.Println("\n=== Library ===")
 		fmt.Println("1. Add book 2. Borrow 3. Return 4. List available 0. Back")
 		choice := prompt(in, "> ")
 
