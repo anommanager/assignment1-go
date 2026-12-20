@@ -1,3 +1,25 @@
+# Design Decisions
+
+## 1. Library and BankAccount
+
+`Library` (`library/library.go`) stores books in `books map[string]Book` for O(1) lookup by unique `ID` in `AddBook`, `BorrowBook`, and `ReturnBook`. `BankAccount` (`bank/bank.go`) appends `Transaction` entries to a slice `transactions` to keep chronological order and allow repeated amounts. Swapping them would force linear scans in `Library` and lose transaction order in `BankAccount`.
+
+## 2. Pointer receivers
+
+`Deposit` and `Withdraw` on `*BankAccount` (`bank/bank.go`) need pointer receivers because they mutate `Balance` and `transactions`. With a value receiver `(a BankAccount)`, only a local copy would change, leaving `Balance` at `0` and `History()` empty. `TestDepositAndWithdrawRules` in `bank/bank_test.go` verifies this by expecting `GetBalance() == 60` and `len(a.History()) == 2`.
+
+## 3. Polymorphism
+
+`Company` (`company/company.go`) stores `FullTimeEmployee` and `PartTimeEmployee` in `employees map[uint64]Employee`, where `Employee` defines `GetDetails() string`. When `ListEmployees()` iterates over sorted IDs and calls `c.employees[id].GetDetails()`, Go dispatches to the concrete type's method automatically without type assertions.
+
+## 4. Preserving book insertion order
+
+To list available books in insertion order without replacing `books map[string]Book`, add `order []string` to `Library` (`library/library.go`) and append `b.ID` in `AddBook`. `ListAvailableBooks()` would then loop over `l.order` instead of `l.books` and keep books where `!b.IsBorrowed`, keeping O(1) ID lookups.
+
+## 5. Checkpoint
+
+During the December 19 checkpoint, `Library`, `Shapes` (3-4-5 triangle → `6.00` / `12.00`), and `Bank` rules passed; `ListAvailableBooks` was noted as the clearest name and `all` in `shapes.Demo()` as the least clear. Afterwards I unified the `library/menu.go` header (`=== Library ===`) and renamed `all` to `items` in `shapes/shapes.go`; remaining edge cases from the sweep are listed below.
+
 ## Checkpoint – week 2 practice, 19.12.2026
 
 Ilya Koval, SE-2539. Reviewer: self-check.
@@ -33,10 +55,10 @@ Ilya Koval, SE-2539. Reviewer: self-check.
 | L4  | BorrowBook refuses a missing or already borrowed book                             | OK      | –                         |
 | L5  | ReturnBook refuses a missing or not borrowed book                                 | OK      | –                         |
 | L6  | ListAvailableBooks shows only books that are not borrowed                         | OK      | –                         |
-| L7  | Menu: Add, Borrow, Return, List available, Back                                   | Problem | Header lacks ===          |
+| L7  | Menu: Add, Borrow, Return, List available, Back                                   | OK      | –                         |
 | S1  | Shape interface with Area() and Perimeter() (float64)                             | OK      | –                         |
 | S2  | Rectangle, Circle, Square, Triangle implement Shape; triangle uses Heron          | Problem | Invalid sides return NaN  |
-| S3  | One []Shape loop prints type, area, perimeter with 2 decimals                     | Problem | Unclear slice name all    |
+| S3  | One []Shape loop prints type, area, perimeter with 2 decimals                     | OK      | –                         |
 | C1  | Employee interface with GetDetails() string                                       | OK      | –                         |
 | C2  | FullTimeEmployee and PartTimeEmployee both implement Employee                     | OK      | –                         |
 | C3  | Company keeps map[uint64]Employee; NewCompany() *Company                          | OK      | –                         |
@@ -51,8 +73,8 @@ Ilya Koval, SE-2539. Reviewer: self-check.
 
 ### Fix before Sunday 23:59
 
-- [ ] L7 – Unify `library/menu.go` header to `=== Library ===` _(Self-check)_
-- [ ] S3 – Rename `all` to `items` in `shapes/shapes.go` _(Self-check)_
+- [x] L7 – Unify `library/menu.go` header to `=== Library ===` _(Self-check)_
+- [x] S3 – Rename `all` to `items` in `shapes/shapes.go` _(Self-check)_
 - [ ] L3 – Reject empty `ID` in `AddBook` (`library/library.go`) _(Self-check)_
 - [ ] S2 – Return `0` for invalid triangles in `Triangle.Area()` (`shapes/shapes.go`) _(Self-check)_
 - [ ] C4 – Reject `nil` `Employee` in `AddEmployee` (`company/company.go`) _(Self-check)_
@@ -83,4 +105,4 @@ Ilya Koval, SE-2539. Reviewer: self-check.
 
 ### What I changed after the checkpoint
 
-(Write it here after you fix things, then commit.)
+- Unified the `library/menu.go` header to `=== Library ===` and renamed `all` to `items` in `shapes/shapes.go`.
