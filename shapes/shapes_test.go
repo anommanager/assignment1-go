@@ -11,3 +11,10 @@ func TestTriangle345(t *testing.T) {
 		t.Errorf("perimeter = %v, want 12", got)
 	}
 }
+
+func TestInvalidTriangleArea(t *testing.T) {
+	tr := Triangle{SideA: 1, SideB: 1, SideC: 10}
+	if got := tr.Area(); got != 0 {
+		t.Errorf("invalid triangle area = %v, want 0", got)
+	}
+}

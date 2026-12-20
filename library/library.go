@@ -1,6 +1,10 @@
 package library
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+	"strings"
+)
 
 type Book struct {
 	ID         string
@@ -18,6 +22,9 @@ func NewLibrary() *Library {
 }
 
 func (l *Library) AddBook(b Book) error {
+	if strings.TrimSpace(b.ID) == "" {
+		return errors.New("book ID cannot be empty")
+	}
 	if _, exists := l.books[b.ID]; exists {
 		return fmt.Errorf("book with ID %s already exists", b.ID)
 	}

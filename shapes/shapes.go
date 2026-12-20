@@ -39,8 +39,15 @@ type Triangle struct {
 }
 
 func (t Triangle) Area() float64 {
+	if t.SideA <= 0 || t.SideB <= 0 || t.SideC <= 0 {
+		return 0
+	}
 	s := t.Perimeter() / 2
-	return math.Sqrt(s * (s - t.SideA) * (s - t.SideB) * (s - t.SideC))
+	radicand := s * (s - t.SideA) * (s - t.SideB) * (s - t.SideC)
+	if radicand <= 0 {
+		return 0
+	}
+	return math.Sqrt(radicand)
 }
 
 func (t Triangle) Perimeter() float64 { return t.SideA + t.SideB + t.SideC }

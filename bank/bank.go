@@ -3,6 +3,7 @@ package bank
 import (
 	"errors"
 	"fmt"
+	"math"
 )
 
 type Transaction struct {
@@ -21,8 +22,12 @@ func NewBankAccount(number, holder string) *BankAccount {
 	return &BankAccount{AccountNumber: number, HolderName: holder}
 }
 
+func isValidPositiveAmount(amount float64) bool {
+	return !math.IsNaN(amount) && !math.IsInf(amount, 0) && amount > 0
+}
+
 func (a *BankAccount) Deposit(amount float64) error {
-	if amount <= 0 {
+	if !isValidPositiveAmount(amount) {
 		return errors.New("deposit amount must be greater than 0")
 	}
 	a.Balance += amount
@@ -31,7 +36,7 @@ func (a *BankAccount) Deposit(amount float64) error {
 }
 
 func (a *BankAccount) Withdraw(amount float64) error {
-	if amount <= 0 {
+	if !isValidPositiveAmount(amount) {
 		return errors.New("withdrawal amount must be greater than 0")
 	}
 	if amount > a.Balance {

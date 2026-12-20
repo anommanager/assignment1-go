@@ -41,6 +41,9 @@ func NewCompany() *Company {
 }
 
 func (c *Company) AddEmployee(id uint64, e Employee) error {
+	if e == nil {
+		return fmt.Errorf("employee with ID %d cannot be nil", id)
+	}
 	if _, exists := c.employees[id]; exists {
 		return fmt.Errorf("employee with ID %d already exists", id)
 	}

@@ -4,6 +4,9 @@ import "testing"
 
 func TestLibraryErrors(t *testing.T) {
 	l := NewLibrary()
+	if err := l.AddBook(Book{ID: "   ", Title: "T", Author: "A"}); err == nil {
+		t.Error("empty ID should fail")
+	}
 	if err := l.AddBook(Book{ID: "B1", Title: "T", Author: "A"}); err != nil {
 		t.Fatal(err)
 	}

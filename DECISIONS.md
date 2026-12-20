@@ -18,7 +18,7 @@ To list available books in insertion order without replacing `books map[string]B
 
 ## 5. Checkpoint
 
-During the December 19 checkpoint, `Library`, `Shapes` (3-4-5 triangle → `6.00` / `12.00`), and `Bank` rules passed; `ListAvailableBooks` was noted as the clearest name and `all` in `shapes.Demo()` as the least clear. Afterwards I unified the `library/menu.go` header (`=== Library ===`) and renamed `all` to `items` in `shapes/shapes.go`; remaining edge cases from the sweep are listed below.
+During the December 19 checkpoint, `Library`, `Shapes` (3-4-5 triangle → `6.00` / `12.00`), and `Bank` rules passed; `ListAvailableBooks` was noted as the clearest name and `all` in `shapes.Demo()` as the least clear. Afterwards I unified the `library/menu.go` header (`=== Library ===`), renamed `all` to `items` in `shapes/shapes.go`, and fixed edge-case bugs in `bank/bank.go`, `library/library.go`, `shapes/shapes.go`, and `company/company.go`.
 
 ## Checkpoint – week 2 practice, 19.12.2026
 
@@ -45,41 +45,41 @@ Ilya Koval, SE-2539. Reviewer: self-check.
 
 #### Requirements sweep
 
-| ID  | Requirement                                                                       | Result  | Note                      |
-| --- | --------------------------------------------------------------------------------- | ------- | ------------------------- |
-| P1  | Four lowercase packages; only main.go has package main                            | OK      | –                         |
-| P2  | go run . works and go vet ./... is clean                                          | OK      | –                         |
-| L1  | Book has ID (string), Title, Author, IsBorrowed (bool)                            | OK      | –                         |
-| L2  | Library keeps a map[string]Book; NewLibrary() *Library makes the map              | OK      | –                         |
-| L3  | AddBook refuses a duplicate ID                                                    | Problem | Empty ID not rejected     |
-| L4  | BorrowBook refuses a missing or already borrowed book                             | OK      | –                         |
-| L5  | ReturnBook refuses a missing or not borrowed book                                 | OK      | –                         |
-| L6  | ListAvailableBooks shows only books that are not borrowed                         | OK      | –                         |
-| L7  | Menu: Add, Borrow, Return, List available, Back                                   | OK      | –                         |
-| S1  | Shape interface with Area() and Perimeter() (float64)                             | OK      | –                         |
-| S2  | Rectangle, Circle, Square, Triangle implement Shape; triangle uses Heron          | Problem | Invalid sides return NaN  |
-| S3  | One []Shape loop prints type, area, perimeter with 2 decimals                     | OK      | –                         |
-| C1  | Employee interface with GetDetails() string                                       | OK      | –                         |
-| C2  | FullTimeEmployee and PartTimeEmployee both implement Employee                     | OK      | –                         |
-| C3  | Company keeps map[uint64]Employee; NewCompany() *Company                          | OK      | –                         |
-| C4  | AddEmployee refuses a duplicate ID                                                | Problem | No nil Employee guard     |
-| C5  | ListEmployees prints the details of every employee                                | OK      | –                         |
-| B1  | BankAccount has AccountNumber, HolderName, Balance (float64), a transaction slice | OK      | –                         |
-| B2  | Deposit refuses 0 and negative amounts                                            | Problem | NaN/Inf bypass <= 0       |
-| B3  | Withdraw refuses 0, negative and more than the balance                            | Problem | NaN/Inf bypass checks     |
-| B4  | GetBalance() returns the balance                                                  | OK      | –                         |
-| B5  | Only successful operations go into the history                                    | OK      | –                         |
-| B6  | Menu: Deposit, Withdraw, Balance, Transaction history, Back                       | OK      | –                         |
+| ID  | Requirement                                                                       | Result | Note |
+| --- | --------------------------------------------------------------------------------- | ------ | ---- |
+| P1  | Four lowercase packages; only main.go has package main                            | OK     | –    |
+| P2  | go run . works and go vet ./... is clean                                          | OK     | –    |
+| L1  | Book has ID (string), Title, Author, IsBorrowed (bool)                            | OK     | –    |
+| L2  | Library keeps a map[string]Book; NewLibrary() *Library makes the map              | OK     | –    |
+| L3  | AddBook refuses a duplicate ID                                                    | OK     | –    |
+| L4  | BorrowBook refuses a missing or already borrowed book                             | OK     | –    |
+| L5  | ReturnBook refuses a missing or not borrowed book                                 | OK     | –    |
+| L6  | ListAvailableBooks shows only books that are not borrowed                         | OK     | –    |
+| L7  | Menu: Add, Borrow, Return, List available, Back                                   | OK     | –    |
+| S1  | Shape interface with Area() and Perimeter() (float64)                             | OK     | –    |
+| S2  | Rectangle, Circle, Square, Triangle implement Shape; triangle uses Heron          | OK     | –    |
+| S3  | One []Shape loop prints type, area, perimeter with 2 decimals                     | OK     | –    |
+| C1  | Employee interface with GetDetails() string                                       | OK     | –    |
+| C2  | FullTimeEmployee and PartTimeEmployee both implement Employee                     | OK     | –    |
+| C3  | Company keeps map[uint64]Employee; NewCompany() *Company                          | OK     | –    |
+| C4  | AddEmployee refuses a duplicate ID                                                | OK     | –    |
+| C5  | ListEmployees prints the details of every employee                                | OK     | –    |
+| B1  | BankAccount has AccountNumber, HolderName, Balance (float64), a transaction slice | OK     | –    |
+| B2  | Deposit refuses 0 and negative amounts                                            | OK     | –    |
+| B3  | Withdraw refuses 0, negative and more than the balance                            | OK     | –    |
+| B4  | GetBalance() returns the balance                                                  | OK     | –    |
+| B5  | Only successful operations go into the history                                    | OK     | –    |
+| B6  | Menu: Deposit, Withdraw, Balance, Transaction history, Back                       | OK     | –    |
 
 ### Fix before Sunday 23:59
 
 - [x] L7 – Unify `library/menu.go` header to `=== Library ===` _(Self-check)_
 - [x] S3 – Rename `all` to `items` in `shapes/shapes.go` _(Self-check)_
-- [ ] L3 – Reject empty `ID` in `AddBook` (`library/library.go`) _(Self-check)_
-- [ ] S2 – Return `0` for invalid triangles in `Triangle.Area()` (`shapes/shapes.go`) _(Self-check)_
-- [ ] C4 – Reject `nil` `Employee` in `AddEmployee` (`company/company.go`) _(Self-check)_
-- [ ] B2 – Reject `NaN`/`Inf` in `Deposit` (`bank/bank.go`) _(Self-check)_
-- [ ] B3 – Reject `NaN`/`Inf` in `Withdraw` (`bank/bank.go`) _(Self-check)_
+- [x] L3 – Reject empty `ID` in `AddBook` (`library/library.go`) _(Self-check)_
+- [x] S2 – Return `0` for invalid triangles in `Triangle.Area()` (`shapes/shapes.go`) _(Self-check)_
+- [x] C4 – Reject `nil` `Employee` in `AddEmployee` (`company/company.go`) _(Self-check)_
+- [x] B2 – Reject `NaN`/`Inf` in `Deposit` (`bank/bank.go`) _(Self-check)_
+- [x] B3 – Reject `NaN`/`Inf` in `Withdraw` (`bank/bank.go`) _(Self-check)_
 
 ### Ping-pong cards I answered
 
@@ -91,13 +91,13 @@ Ilya Koval, SE-2539. Reviewer: self-check.
 
 ### Recall – my code from memory
 
-| Question                                                                       | My answer                                      | Result |
-| ------------------------------------------------------------------------------ | ---------------------------------------------- | ------ |
-| The exact name and type of the field where BankAccount keeps its transactions. | `history []string`                             | ✗      |
-| The exact error message when you borrow a book that does not exist.            | `book not found`                               | ~      |
-| Which of your BankAccount methods have a pointer receiver?                     | `Deposit, Withdraw, GetBalance, History`       | ✓      |
-| How does your Shapes loop print the type name (Rectangle, Circle…)?            | `typeName(s)`                                  | ✓      |
-| Key type and value type of the map in Company.                                 | `map[uint64]Employee`                          | ✓      |
+| Question                                                                       | My answer                                | Result |
+| ------------------------------------------------------------------------------ | ---------------------------------------- | ------ |
+| The exact name and type of the field where BankAccount keeps its transactions. | `history []string`                       | ✗      |
+| The exact error message when you borrow a book that does not exist.            | `book not found`                         | ~      |
+| Which of your BankAccount methods have a pointer receiver?                     | `Deposit, Withdraw, GetBalance, History` | ✓      |
+| How does your Shapes loop print the type name (Rectangle, Circle…)?            | `typeName(s)`                            | ✓      |
+| Key type and value type of the map in Company.                                 | `map[uint64]Employee`                    | ✓      |
 
 ### To revise before the Defence Quiz
 
@@ -106,3 +106,4 @@ Ilya Koval, SE-2539. Reviewer: self-check.
 ### What I changed after the checkpoint
 
 - Unified the `library/menu.go` header to `=== Library ===` and renamed `all` to `items` in `shapes/shapes.go`.
+- Rejected `NaN`/`Inf` in `bank/bank.go`, empty `ID` in `library/library.go`, invalid triangles in `shapes/shapes.go`, and `nil` employees in `company/company.go` (with unit tests).
